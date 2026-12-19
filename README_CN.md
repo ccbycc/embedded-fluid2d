@@ -123,9 +123,23 @@ const doom_fire::HeatView heat = fire.heatGrid();
 
 主要参数为 `width`、`height`、`decay`、`intensity` 和 `max_heat`。
 
-## 主机构建与测试
+## 主机构建、测试与 benchmark
 
-两个核心分别独立构建：
+推荐从仓库根目录一次性构建两个核心、smoke test 和无第三方依赖的主机
+benchmark：
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/embedded_fluid2d_benchmark 10000
+```
+
+benchmark 的第一个参数是模拟步数，默认是 `10000`；它会输出 workspace
+大小、总耗时、每步微秒数和 steps/s。主机上的数字只适合比较同一台机器
+上的改动，是否满足实时要求仍然要在目标 MCU 上实测。
+
+两个核心也仍然可以像以前一样分别独立构建：
 
 ```sh
 cmake -S fluid2d -B build/fluid2d

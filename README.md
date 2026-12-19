@@ -123,9 +123,25 @@ const doom_fire::HeatView heat = fire.heatGrid();
 
 The main parameters are `width`, `height`, `decay`, `intensity` and `max_heat`.
 
-## Host Build And Tests
+## Host Build, Tests And Benchmark
 
-The two cores can be built independently:
+The recommended host workflow builds both cores, their smoke tests and the
+dependency-free benchmark from the repository root:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/embedded_fluid2d_benchmark 10000
+```
+
+The benchmark accepts the number of simulation steps as its first argument
+(default: `10000`) and reports workspace size, elapsed time, microseconds per
+step and steps per second for both cores. These host numbers are for comparing
+changes on the same machine; measure on the target MCU before making a
+real-time claim.
+
+The two cores can still be built independently as before:
 
 ```sh
 cmake -S fluid2d -B build/fluid2d
