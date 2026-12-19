@@ -27,3 +27,7 @@ if(EMBEDDED_FLUID2D_BUILD_BENCHMARKS)
         PRIVATE fluid2d doom_fire
     )
 endif()
+
+add_executable(embedded_fluid2d_demo examples/host_demo.cpp)
+target_compile_features(embedded_fluid2d_demo PRIVATE cxx_std_11)
+target_link_libraries(embedded_fluid2d_demo PRIVATE fluid2d doom_fire)

@@ -77,10 +77,22 @@ int main() {
     CHECK(near(heat_sum, 1350.7769681215286, 1.0e-4));
     CHECK(near(heat_weighted_sum, 216393.68287277222, 1.0e-3));
 
+    const std::vector<float> first_run_heat(
+        heat_a.values, heat_a.values + heat_a.width * heat_a.height);
+
     CHECK(fire_a.reset() == doom_fire::Status::Ok);
     const doom_fire::HeatView reset_heat = fire_a.heatGrid();
     for (std::size_t i = 0; i < reset_heat.width * reset_heat.height; ++i) {
         CHECK(reset_heat.values[i] == 0.0f);
     }
+
+    for (std::uint32_t frame = 0; frame < 120U; ++frame) {
+        const float gravity_x =
+            static_cast<float>(static_cast<int>(frame % 21U) - 10) * 0.25f;
+        const std::uint32_t time_ms = 1000U + frame * 33U;
+        CHECK(fire_a.step(gravity_x, time_ms) == doom_fire::Status::Ok);
+    }
+    CHECK(std::memcmp(fire_a.heatGrid().values, first_run_heat.data(),
+                      first_run_heat.size() * sizeof(float)) == 0);
     return 0;
 }

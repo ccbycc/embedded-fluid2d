@@ -133,6 +133,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/embedded_fluid2d_benchmark 10000
+./build/embedded_fluid2d_demo demo_output 120
 ```
 
 The benchmark accepts the number of simulation steps as its first argument
@@ -140,6 +141,11 @@ The benchmark accepts the number of simulation steps as its first argument
 step and steps per second for both cores. These host numbers are for comparing
 changes on the same machine; measure on the target MCU before making a
 real-time claim.
+
+The host demo writes `demo_output_fluid_density.pgm`,
+`demo_output_fluid_particles.csv` and `demo_output_fire_heat.pgm`. PGM files
+can be opened by common image viewers; the CSV contains the final particle
+positions and velocities.
 
 The two cores can still be built independently as before:
 

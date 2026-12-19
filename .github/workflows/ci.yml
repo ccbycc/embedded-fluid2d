@@ -26,6 +26,12 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Benchmark smoke run
         run: ./build/embedded_fluid2d_benchmark 1000
+      - name: Host demo smoke run
+        run: |
+          ./build/embedded_fluid2d_demo ci_demo 10
+          test -s ci_demo_fluid_density.pgm
+          test -s ci_demo_fluid_particles.csv
+          test -s ci_demo_fire_heat.pgm
 
   sanitizers:
     runs-on: ubuntu-latest

@@ -133,11 +133,16 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/embedded_fluid2d_benchmark 10000
+./build/embedded_fluid2d_demo demo_output 120
 ```
 
 benchmark 的第一个参数是模拟步数，默认是 `10000`；它会输出 workspace
 大小、总耗时、每步微秒数和 steps/s。主机上的数字只适合比较同一台机器
 上的改动，是否满足实时要求仍然要在目标 MCU 上实测。
+
+主机 demo 会生成 `demo_output_fluid_density.pgm`、
+`demo_output_fluid_particles.csv` 和 `demo_output_fire_heat.pgm`。PGM 可以用
+常见图像查看器打开，CSV 保存最终粒子的位置和速度。
 
 两个核心也仍然可以像以前一样分别独立构建：
 
