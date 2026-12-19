@@ -15,6 +15,7 @@ const int kSourceRows = 12;
 
 struct FireState {
     Config config;
+    std::uint32_t initial_seed;
     std::uint32_t rng;
     int width;
     int height;
@@ -335,7 +336,8 @@ Status DoomFire::initialize(const Config& config, void* workspace,
     }
     new (fire) FireState();
     fire->config = config;
-    fire->rng = seed == 0U ? 1U : seed;
+    fire->initial_seed = seed == 0U ? 1U : seed;
+    fire->rng = fire->initial_seed;
     fire->width = config.width;
     fire->height = config.height;
     fire->cell_count = cell_count;
@@ -354,7 +356,9 @@ Status DoomFire::reset() {
     if (state_ == NULL) {
         return Status::NotInitialized;
     }
-    clearState(state(state_));
+    FireState* fire = state(state_);
+    fire->rng = fire->initial_seed;
+    clearState(fire);
     return Status::Ok;
 }
 

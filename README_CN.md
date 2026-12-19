@@ -123,9 +123,28 @@ const doom_fire::HeatView heat = fire.heatGrid();
 
 主要参数为 `width`、`height`、`decay`、`intensity` 和 `max_heat`。
 
-## 主机构建与测试
+## 主机构建、测试与 benchmark
 
-两个核心分别独立构建：
+推荐从仓库根目录一次性构建两个核心、smoke test 和无第三方依赖的主机
+benchmark：
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/embedded_fluid2d_benchmark 10000
+./build/embedded_fluid2d_demo demo_output 120
+```
+
+benchmark 的第一个参数是模拟步数，默认是 `10000`；它会输出 workspace
+大小、总耗时、每步微秒数和 steps/s。主机上的数字只适合比较同一台机器
+上的改动，是否满足实时要求仍然要在目标 MCU 上实测。
+
+主机 demo 会生成 `demo_output_fluid_density.pgm`、
+`demo_output_fluid_particles.csv` 和 `demo_output_fire_heat.pgm`。PGM 可以用
+常见图像查看器打开，CSV 保存最终粒子的位置和速度。
+
+两个核心也仍然可以像以前一样分别独立构建：
 
 ```sh
 cmake -S fluid2d -B build/fluid2d
@@ -143,9 +162,9 @@ ctest --test-dir build/doom_fire --output-on-failure
 - ASan/UBSan；
 - 配置和 workspace 边界；
 - 固定输入的确定性回归；
-- 基于冻结 ESP32 C 实现记录的 golden 指标回归。
+- 确定性、workspace 边界和数值不变量回归。
 
-默认 FLIP/PIC 配置运行30帧后，测试检查粒子位置、速度、密度的汇总指标及静止密度；默认 DOOM Fire 配置运行120帧后，测试检查热度网格汇总指标和相同输入下的确定性。golden 值来自冻结的旧实现，不是在测试运行时逐项启动旧 C 算法进行比较。
+默认 FLIP/PIC 配置运行30帧后，测试检查有限值、边界、密度不变量和确定性；默认 DOOM Fire 配置运行120帧后，测试检查热度网格汇总指标和相同输入下的确定性。测试不会在运行时逐项启动旧 C 算法进行比较。
 
 ## ESP32 参考应用
 
@@ -211,7 +230,7 @@ embedded-fluid2d/
 - 完成平台无关 C++11 FLIP/PIC 核心；
 - 完成平台无关 C++11 DOOM Fire 核心；
 - 两个核心均改为调用方提供 workspace，实时循环零动态分配；
-- 增加配置边界检查、确定性测试和旧 C 实现 golden 回归；
+- 增加配置边界检查、确定性测试和数值不变量回归；
 - 验证严格 C++11、Release、ASan/UBSan 和关闭异常/RTTI构建；
 - 增加流体与火焰迁移教程；
 - ESP32 reference example 保持冻结，尚未切换到新核心。

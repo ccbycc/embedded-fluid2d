@@ -123,9 +123,31 @@ const doom_fire::HeatView heat = fire.heatGrid();
 
 The main parameters are `width`, `height`, `decay`, `intensity` and `max_heat`.
 
-## Host Build And Tests
+## Host Build, Tests And Benchmark
 
-The two cores can be built independently:
+The recommended host workflow builds both cores, their smoke tests and the
+dependency-free benchmark from the repository root:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/embedded_fluid2d_benchmark 10000
+./build/embedded_fluid2d_demo demo_output 120
+```
+
+The benchmark accepts the number of simulation steps as its first argument
+(default: `10000`) and reports workspace size, elapsed time, microseconds per
+step and steps per second for both cores. These host numbers are for comparing
+changes on the same machine; measure on the target MCU before making a
+real-time claim.
+
+The host demo writes `demo_output_fluid_density.pgm`,
+`demo_output_fluid_particles.csv` and `demo_output_fire_heat.pgm`. PGM files
+can be opened by common image viewers; the CSV contains the final particle
+positions and velocities.
+
+The two cores can still be built independently as before:
 
 ```sh
 cmake -S fluid2d -B build/fluid2d
@@ -143,9 +165,14 @@ Current verification includes:
 - ASan/UBSan;
 - Configuration and workspace boundary checks;
 - Deterministic regression tests with fixed inputs;
-- Golden-metric regression based on the frozen ESP32 C implementation.
+- Invariant and deterministic regression checks that remain stable across
+  compiler optimization levels.
 
-After 30 frames with the default FLIP/PIC configuration, the tests check aggregate particle position, velocity and density metrics together with rest density. After 120 frames with the default DOOM Fire configuration, the tests check aggregate heat-grid metrics and determinism for identical inputs. The golden values come from the frozen legacy implementation; the tests do not launch the old C solver for a live, element-by-element comparison.
+After 30 frames with the default FLIP/PIC configuration, the tests check
+finite values, bounds, density invariants and determinism. After 120 frames
+with the default DOOM Fire configuration, the tests check aggregate heat-grid
+metrics and determinism for identical inputs. The tests do not launch the old
+C solver for a live, element-by-element comparison.
 
 ## ESP32 Reference Application
 
@@ -211,7 +238,7 @@ Completed:
 - Completed the platform-independent C++11 FLIP/PIC core;
 - Completed the platform-independent C++11 DOOM Fire core;
 - Both cores now use caller-provided workspace and perform no dynamic allocation in the real-time loop;
-- Added configuration boundary checks, deterministic tests and golden regression metrics from the legacy C implementations;
+- Added configuration boundary checks, deterministic tests and numerical invariants;
 - Verified strict C++11, Release, ASan/UBSan and no-exceptions/no-RTTI builds;
 - Added fluid and fire migration guides;
 - Kept the ESP32 reference example frozen and unchanged in behavior.
