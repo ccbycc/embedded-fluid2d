@@ -162,9 +162,9 @@ ctest --test-dir build/doom_fire --output-on-failure
 - ASan/UBSan；
 - 配置和 workspace 边界；
 - 固定输入的确定性回归；
-- 基于冻结 ESP32 C 实现记录的 golden 指标回归。
+- 确定性、workspace 边界和数值不变量回归。
 
-默认 FLIP/PIC 配置运行30帧后，测试检查粒子位置、速度、密度的汇总指标及静止密度；默认 DOOM Fire 配置运行120帧后，测试检查热度网格汇总指标和相同输入下的确定性。golden 值来自冻结的旧实现，不是在测试运行时逐项启动旧 C 算法进行比较。
+默认 FLIP/PIC 配置运行30帧后，测试检查有限值、边界、密度不变量和确定性；默认 DOOM Fire 配置运行120帧后，测试检查热度网格汇总指标和相同输入下的确定性。测试不会在运行时逐项启动旧 C 算法进行比较。
 
 ## ESP32 参考应用
 
@@ -230,7 +230,7 @@ embedded-fluid2d/
 - 完成平台无关 C++11 FLIP/PIC 核心；
 - 完成平台无关 C++11 DOOM Fire 核心；
 - 两个核心均改为调用方提供 workspace，实时循环零动态分配；
-- 增加配置边界检查、确定性测试和旧 C 实现 golden 回归；
+- 增加配置边界检查、确定性测试和数值不变量回归；
 - 验证严格 C++11、Release、ASan/UBSan 和关闭异常/RTTI构建；
 - 增加流体与火焰迁移教程；
 - ESP32 reference example 保持冻结，尚未切换到新核心。

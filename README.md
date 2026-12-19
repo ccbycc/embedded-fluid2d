@@ -165,9 +165,14 @@ Current verification includes:
 - ASan/UBSan;
 - Configuration and workspace boundary checks;
 - Deterministic regression tests with fixed inputs;
-- Golden-metric regression based on the frozen ESP32 C implementation.
+- Invariant and deterministic regression checks that remain stable across
+  compiler optimization levels.
 
-After 30 frames with the default FLIP/PIC configuration, the tests check aggregate particle position, velocity and density metrics together with rest density. After 120 frames with the default DOOM Fire configuration, the tests check aggregate heat-grid metrics and determinism for identical inputs. The golden values come from the frozen legacy implementation; the tests do not launch the old C solver for a live, element-by-element comparison.
+After 30 frames with the default FLIP/PIC configuration, the tests check
+finite values, bounds, density invariants and determinism. After 120 frames
+with the default DOOM Fire configuration, the tests check aggregate heat-grid
+metrics and determinism for identical inputs. The tests do not launch the old
+C solver for a live, element-by-element comparison.
 
 ## ESP32 Reference Application
 
@@ -233,7 +238,7 @@ Completed:
 - Completed the platform-independent C++11 FLIP/PIC core;
 - Completed the platform-independent C++11 DOOM Fire core;
 - Both cores now use caller-provided workspace and perform no dynamic allocation in the real-time loop;
-- Added configuration boundary checks, deterministic tests and golden regression metrics from the legacy C implementations;
+- Added configuration boundary checks, deterministic tests and numerical invariants;
 - Verified strict C++11, Release, ASan/UBSan and no-exceptions/no-RTTI builds;
 - Added fluid and fire migration guides;
 - Kept the ESP32 reference example frozen and unchanged in behavior.
